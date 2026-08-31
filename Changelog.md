@@ -4,6 +4,8 @@ Track of shipped functionality.
 
 ## 2026-08-31
 
+**A11Y fix: focus indicators + hint-text contrast on auth forms** (v1.0) — The password-reset flow's auth forms (forgot-password, reset-password, login) now meet WCAG accessibility standards. Two a11y audit findings were fixed: (1) WCAG 2.4.7 Focus Visible (HIGH) - removed focus:outline-none from the five text inputs so keyboard focus shows a visible brand-red ring; and (2) WCAG 1.4.3 Contrast (MEDIUM) - raised hint text from text-gray-400 to text-gray-500 so helper text passes WCAG AA on white. Purely presentational Tailwind class edits; no auth logic, data, or API changes. All three audits (a11y/lara, QA/zod, security/val-el) PASS; 384 tests green.
+
 **Password Reset flow shipped** — The Adroit Academy now has a full password-reset flow (build t_e25638b3): an enumeration-safe request route at `/forgot-password` (one-time link, valid 30 minutes), an authenticated `/api/auth/reset-password/update` route, a resend-confirmation route, and a Supabase recovery-code callback. The `/reset-password` page is a server component that gates before rendering: guests are redirected to `/login?next=/reset-password`, and `?error=expired` / `?error=invalid` render a `role=alert` state with zero password inputs.
 
 **/reset-password no longer leaks the new-password form to guests** — The password-reset new-password page is gated server-side before rendering. Guests without a valid reset session are redirected to `/login?next=/reset-password`; expired/invalid reset links show a `role=alert` error message with a "Request a new link" action and zero password inputs. Closes the SSR leak where the raw new-password form HTML was served to any unauthenticated visitor (fix t_13982e68, PR #172).
