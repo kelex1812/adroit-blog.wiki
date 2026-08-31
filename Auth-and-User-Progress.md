@@ -9,6 +9,11 @@ User accounts, session state, and progress tracking are handled by **Supabase**,
 - The browser never talks to Supabase directly for session state — it reads `/api/auth/session` which resolves the cookie server-side.
 - Why not `supabase.auth.getSession()` in the browser? The API routes authenticate from the HttpOnly cookie; a localStorage-only client session would be invisible to them.
 
+## Password Reset
+
+- `/forgot-password` requests a recovery code (enumeration-safe); `/api/auth/reset-password/update` sets a new password from a valid session; a resend-confirmation route and a Supabase recovery-code callback round out the flow.
+- `/reset-password` is a **server component that gates before rendering**: guests without a valid reset session are redirected to `/login?next=/reset-password`, and `?error=expired` / `?error=invalid` render a `role=alert` state with no password inputs. This prevents the new-password form from leaking to unauthenticated visitors over SSR (fix t_13982e68, PR #172).
+
 ## Data Model
 
 | Table | Purpose |
